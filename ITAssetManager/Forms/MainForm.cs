@@ -9,24 +9,36 @@ namespace ITAssetManager.Forms
         private Button? aktywnyPrzycisk;
         private UserControl? aktywnyWidok;
         private readonly SprzetRepository? repozytoriumSprzetu;
+        private readonly PracownikRepository? repozytoriumPracownikow;
         private SprzetView? widokSprzetu;
+        private PracownicyView? widokPracownikow;
 
         public MainForm()
-            : this(null)
+            : this(null, null)
         {
         }
 
-        internal MainForm(SprzetRepository? repozytoriumSprzetu)
+        internal MainForm(SprzetRepository? repozytoriumSprzetu, PracownikRepository? repozytoriumPracownikow)
         {
             this.repozytoriumSprzetu = repozytoriumSprzetu;
+            this.repozytoriumPracownikow = repozytoriumPracownikow;
             InitializeComponent();
 
             przyciskPanelGlowny.Click += (_, _) => PokazSekcje(przyciskPanelGlowny, new PanelGlownyView());
             przyciskSprzet.Click += (_, _) => PokazSprzet();
-            przyciskPracownicy.Click += (_, _) => PokazSekcje(przyciskPracownicy, new PracownicyView());
+            przyciskPracownicy.Click += (_, _) => PokazPracownikow();
             przyciskPrzydzialy.Click += (_, _) => PokazSekcje(przyciskPrzydzialy, new PrzydzialyView());
             przyciskZgloszenia.Click += (_, _) => PokazSekcje(przyciskZgloszenia, new ZgloszeniaView());
             PokazSekcje(przyciskPanelGlowny, new PanelGlownyView());
+        }
+
+        private void PokazPracownikow()
+        {
+            widokPracownikow ??= new PracownicyView(repozytoriumPracownikow ?? new PracownikRepository(new DatabaseManager()));
+            if (aktywnyWidok != widokPracownikow)
+                PokazSekcje(przyciskPracownicy, widokPracownikow);
+
+            widokPracownikow.Odswiez();
         }
 
         private void PokazSprzet()
@@ -54,7 +66,7 @@ namespace ITAssetManager.Forms
             if (aktywnyWidok is not null)
             {
                 panelTresci.Controls.Remove(aktywnyWidok);
-                if (aktywnyWidok != widokSprzetu)
+                if (aktywnyWidok != widokSprzetu && aktywnyWidok != widokPracownikow)
                     aktywnyWidok.Dispose();
             }
             aktywnyWidok = widok;

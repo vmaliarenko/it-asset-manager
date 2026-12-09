@@ -87,8 +87,10 @@ namespace ITAssetManager.Forms.Views
                     !sprzet.NumerSeryjny.Contains(szukanaFraza, StringComparison.OrdinalIgnoreCase))
                     continue;
 
-                int indeks = tabela.Rows.Add(sprzet.Id, sprzet.Nazwa, typ, sprzet.NumerSeryjny, sprzet.PobierzOpis(), status);
+                string opis = sprzet.PobierzOpis();
+                int indeks = tabela.Rows.Add(sprzet.Id, sprzet.Nazwa, typ, sprzet.NumerSeryjny, opis, status);
                 var wiersz = tabela.Rows[indeks];
+                wiersz.Cells[kolumnaOpis.Index].ToolTipText = opis;
                 wiersz.Tag = sprzet;
                 if (sprzet.Id == zaznaczoneId)
                     wierszDoZaznaczenia = wiersz;

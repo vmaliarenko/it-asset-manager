@@ -192,6 +192,7 @@ namespace ITAssetManager.Forms.Views
             tabela.AllowUserToDeleteRows = false;
             tabela.AllowUserToResizeRows = false;
             tabela.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            tabela.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
             tabela.BackgroundColor = Color.White;
             tabela.BorderStyle = BorderStyle.None;
             tabela.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
@@ -211,41 +212,44 @@ namespace ITAssetManager.Forms.Views
             tabela.ReadOnly = true;
             tabela.RowHeadersVisible = false;
             tabela.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            tabela.ShowCellToolTips = true;
             tabela.TabIndex = 2;
 
-            kolumnaId.FillWeight = 45F;
+            kolumnaId.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
             kolumnaId.HeaderText = "ID";
-            kolumnaId.MinimumWidth = 42;
+            kolumnaId.MinimumWidth = 40;
+            kolumnaId.Width = 46;
             kolumnaId.Name = "kolumnaId";
             kolumnaId.SortMode = DataGridViewColumnSortMode.NotSortable;
 
-            kolumnaNazwa.FillWeight = 98F;
+            kolumnaNazwa.FillWeight = 82F;
             kolumnaNazwa.HeaderText = "Nazwa";
             kolumnaNazwa.MinimumWidth = 82;
             kolumnaNazwa.Name = "kolumnaNazwa";
             kolumnaNazwa.SortMode = DataGridViewColumnSortMode.NotSortable;
 
-            kolumnaTyp.FillWeight = 70F;
+            kolumnaTyp.FillWeight = 54F;
             kolumnaTyp.HeaderText = "Typ";
-            kolumnaTyp.MinimumWidth = 74;
+            kolumnaTyp.MinimumWidth = 78;
             kolumnaTyp.Name = "kolumnaTyp";
             kolumnaTyp.SortMode = DataGridViewColumnSortMode.NotSortable;
 
-            kolumnaNumer.FillWeight = 95F;
+            kolumnaNumer.FillWeight = 78F;
             kolumnaNumer.HeaderText = "Numer seryjny";
             kolumnaNumer.MinimumWidth = 97;
             kolumnaNumer.Name = "kolumnaNumer";
             kolumnaNumer.SortMode = DataGridViewColumnSortMode.NotSortable;
 
-            kolumnaOpis.FillWeight = 210F;
+            kolumnaOpis.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            kolumnaOpis.FillWeight = 320F;
             kolumnaOpis.HeaderText = "Opis";
             kolumnaOpis.MinimumWidth = 135;
             kolumnaOpis.Name = "kolumnaOpis";
             kolumnaOpis.SortMode = DataGridViewColumnSortMode.NotSortable;
 
-            kolumnaStatus.FillWeight = 92F;
+            kolumnaStatus.FillWeight = 64F;
             kolumnaStatus.HeaderText = "Status";
-            kolumnaStatus.MinimumWidth = 94;
+            kolumnaStatus.MinimumWidth = 104;
             kolumnaStatus.Name = "kolumnaStatus";
             kolumnaStatus.SortMode = DataGridViewColumnSortMode.NotSortable;
 

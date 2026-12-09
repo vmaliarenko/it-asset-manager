@@ -16,7 +16,10 @@ namespace ITAssetManager.Forms
         protected override void Dispose(bool disposing)
         {
             if (disposing)
+            {
                 widokSprzetu?.Dispose();
+                widokPracownikow?.Dispose();
+            }
 
             base.Dispose(disposing);
         }
@@ -177,7 +180,7 @@ namespace ITAssetManager.Forms
             ClientSize = new Size(1080, 660);
             Controls.Add(ukladOkna);
             Font = new Font("Segoe UI", 10F);
-            MinimumSize = new Size(760, 460);
+            MinimumSize = new Size(760, 500);
             Name = "MainForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "IT Asset Manager";
