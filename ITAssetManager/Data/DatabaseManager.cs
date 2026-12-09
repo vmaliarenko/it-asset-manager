@@ -6,7 +6,7 @@ namespace ITAssetManager.Data
     public sealed class DatabaseManager
     {
         // Stała długość, precyzja DateTime i brak sufiksu strefy pozwalają porównywać daty jako tekst.
-        // Format zapisu: yyyy-MM-dd'T'HH:mm:ss.fffffff, z kulturą niezmienną.
+        internal const string FormatDaty = "yyyy-MM-dd'T'HH:mm:ss.fffffff";
         private const string WzorzecDaty =
             "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9].[0-9][0-9][0-9][0-9][0-9][0-9][0-9]";
         private const string MinimalnaData = "0001-01-01T00:00:00.0000000";
