@@ -29,6 +29,20 @@ x86/
 bld/
 [Bb]in/
 [Oo]bj/
+
+# Lokalne bazy SQLite i ich pliki pomocnicze
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
 [Oo]ut/
 [Ll]og/
 [Ll]ogs/

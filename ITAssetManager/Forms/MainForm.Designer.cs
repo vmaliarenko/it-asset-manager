@@ -1,16 +1,16 @@
-﻿namespace ITAssetManager
+namespace ITAssetManager.Forms
 {
-    partial class Form1
+    partial class MainForm
     {
         /// <summary>
-        ///  Required designer variable.
+        ///  Kontener składników formularza.
         /// </summary>
         private System.ComponentModel.IContainer components = null;
 
         /// <summary>
-        ///  Clean up any resources being used.
+        ///  Zwalnia zasoby używane przez formularz.
         /// </summary>
-        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        /// <param name="disposing">Wartość true oznacza zwolnienie zasobów zarządzanych.</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -20,18 +20,18 @@
             base.Dispose(disposing);
         }
 
-        #region Windows Form Designer generated code
+        #region Kod generowany przez projektant Windows Forms
 
         /// <summary>
-        ///  Required method for Designer support - do not modify
-        ///  the contents of this method with the code editor.
+        ///  Metoda wymagana przez projektant formularzy.
+        ///  Zawartość tej metody jest zarządzana przez projektant.
         /// </summary>
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
-            Text = "Form1";
+            Text = "IT Asset Manager";
         }
 
         #endregion
