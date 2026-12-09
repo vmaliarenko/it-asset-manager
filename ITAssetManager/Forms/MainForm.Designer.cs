@@ -19,6 +19,7 @@ namespace ITAssetManager.Forms
             {
                 widokSprzetu?.Dispose();
                 widokPracownikow?.Dispose();
+                widokPrzydzialow?.Dispose();
             }
 
             base.Dispose(disposing);
