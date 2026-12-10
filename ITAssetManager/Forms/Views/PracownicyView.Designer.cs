@@ -182,6 +182,9 @@ namespace ITAssetManager.Forms.Views
             tabela.EnableHeadersVisualStyles = false;
             tabela.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(232, 238, 246);
             tabela.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(22, 36, 57);
+            tabela.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(232, 238, 246);
+            tabela.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(22, 36, 57);
+            tabela.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
             tabela.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             tabela.DefaultCellStyle.SelectionBackColor = Color.FromArgb(220, 234, 253);
             tabela.DefaultCellStyle.SelectionForeColor = Color.FromArgb(22, 36, 57);

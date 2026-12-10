@@ -90,6 +90,7 @@ namespace ITAssetManager.Forms.Views
                 string opis = sprzet.PobierzOpis();
                 int indeks = tabela.Rows.Add(sprzet.Id, sprzet.Nazwa, typ, sprzet.NumerSeryjny, opis, status);
                 var wiersz = tabela.Rows[indeks];
+                wiersz.Cells[kolumnaNazwa.Index].ToolTipText = sprzet.Nazwa;
                 wiersz.Cells[kolumnaOpis.Index].ToolTipText = opis;
                 wiersz.Tag = sprzet;
                 if (sprzet.Id == zaznaczoneId)

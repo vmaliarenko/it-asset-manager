@@ -202,6 +202,9 @@ namespace ITAssetManager.Forms.Views
             tabela.EnableHeadersVisualStyles = false;
             tabela.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(232, 238, 246);
             tabela.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(22, 36, 57);
+            tabela.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.FromArgb(232, 238, 246);
+            tabela.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.FromArgb(22, 36, 57);
+            tabela.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
             tabela.DefaultCellStyle.SelectionBackColor = Color.FromArgb(220, 234, 253);
             tabela.DefaultCellStyle.SelectionForeColor = Color.FromArgb(22, 36, 57);
             tabela.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(247, 249, 252);
@@ -222,6 +225,7 @@ namespace ITAssetManager.Forms.Views
             kolumnaId.Name = "kolumnaId";
             kolumnaId.SortMode = DataGridViewColumnSortMode.NotSortable;
 
+            kolumnaNazwa.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             kolumnaNazwa.FillWeight = 82F;
             kolumnaNazwa.HeaderText = "Nazwa";
             kolumnaNazwa.MinimumWidth = 82;

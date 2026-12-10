@@ -10,8 +10,9 @@ namespace ITAssetManager.Forms
         private UserControl? aktywnyWidok;
         private SprzetRepository? repozytoriumSprzetu;
         private PracownikRepository? repozytoriumPracownikow;
-        private readonly PrzydzialRepository? repozytoriumPrzydzialow;
-        private readonly ZgloszenieRepository? repozytoriumZgloszen;
+        private PrzydzialRepository? repozytoriumPrzydzialow;
+        private ZgloszenieRepository? repozytoriumZgloszen;
+        private readonly PanelGlownyView widokPanelu = new();
         private SprzetView? widokSprzetu;
         private PracownicyView? widokPracownikow;
         private PrzydzialyView? widokPrzydzialow;
@@ -31,12 +32,25 @@ namespace ITAssetManager.Forms
             this.repozytoriumZgloszen = repozytoriumZgloszen;
             InitializeComponent();
 
-            przyciskPanelGlowny.Click += (_, _) => PokazSekcje(przyciskPanelGlowny, new PanelGlownyView());
+            przyciskPanelGlowny.Click += (_, _) => PokazPanelGlowny();
             przyciskSprzet.Click += (_, _) => PokazSprzet();
             przyciskPracownicy.Click += (_, _) => PokazPracownikow();
             przyciskPrzydzialy.Click += (_, _) => PokazPrzydzialy();
             przyciskZgloszenia.Click += (_, _) => PokazZgloszenia();
-            PokazSekcje(przyciskPanelGlowny, new PanelGlownyView());
+            Shown += (_, _) => PokazPanelGlowny();
+            PokazSekcje(przyciskPanelGlowny, widokPanelu);
+        }
+
+        private void PokazPanelGlowny()
+        {
+            if (aktywnyWidok != widokPanelu)
+                PokazSekcje(przyciskPanelGlowny, widokPanelu);
+
+            widokPanelu.Odswiez(
+                repozytoriumSprzetu ??= new SprzetRepository(new DatabaseManager()),
+                repozytoriumPracownikow ??= new PracownikRepository(new DatabaseManager()),
+                repozytoriumPrzydzialow ??= new PrzydzialRepository(new DatabaseManager()),
+                repozytoriumZgloszen ??= new ZgloszenieRepository(new DatabaseManager()));
         }
 
         private void PokazPracownikow()
@@ -60,7 +74,7 @@ namespace ITAssetManager.Forms
         private void PokazPrzydzialy()
         {
             widokPrzydzialow ??= new PrzydzialyView(
-                repozytoriumPrzydzialow ?? new PrzydzialRepository(new DatabaseManager()),
+                repozytoriumPrzydzialow ??= new PrzydzialRepository(new DatabaseManager()),
                 repozytoriumSprzetu ??= new SprzetRepository(new DatabaseManager()),
                 repozytoriumPracownikow ??= new PracownikRepository(new DatabaseManager()));
             if (aktywnyWidok != widokPrzydzialow)
@@ -72,7 +86,7 @@ namespace ITAssetManager.Forms
         private void PokazZgloszenia()
         {
             widokZgloszen ??= new ZgloszeniaView(
-                repozytoriumZgloszen ?? new ZgloszenieRepository(new DatabaseManager()),
+                repozytoriumZgloszen ??= new ZgloszenieRepository(new DatabaseManager()),
                 repozytoriumSprzetu ??= new SprzetRepository(new DatabaseManager()));
             if (aktywnyWidok != widokZgloszen)
                 PokazSekcje(przyciskZgloszenia, widokZgloszen);
@@ -97,7 +111,7 @@ namespace ITAssetManager.Forms
             {
                 panelTresci.Controls.Remove(aktywnyWidok);
                 if (aktywnyWidok != widokSprzetu && aktywnyWidok != widokPracownikow &&
-                    aktywnyWidok != widokPrzydzialow && aktywnyWidok != widokZgloszen)
+                    aktywnyWidok != widokPrzydzialow && aktywnyWidok != widokZgloszen && aktywnyWidok != widokPanelu)
                     aktywnyWidok.Dispose();
             }
             aktywnyWidok = widok;

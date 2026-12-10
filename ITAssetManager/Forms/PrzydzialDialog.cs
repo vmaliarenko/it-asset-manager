@@ -13,6 +13,8 @@ namespace ITAssetManager.Forms
         public PrzydzialDialog()
         {
             InitializeComponent();
+            przydzielPrzycisk.EnabledChanged += (_, _) => przydzielPrzycisk.BackColor =
+                przydzielPrzycisk.Enabled ? Color.FromArgb(32, 83, 153) : Color.FromArgb(232, 238, 246);
             przydzielPrzycisk.Enabled = false;
         }
 

@@ -13,6 +13,8 @@ namespace ITAssetManager.Forms
         public ZgloszenieDialog()
         {
             InitializeComponent();
+            zapiszPrzycisk.EnabledChanged += (_, _) => zapiszPrzycisk.BackColor =
+                zapiszPrzycisk.Enabled ? Color.FromArgb(32, 83, 153) : Color.FromArgb(232, 238, 246);
             zapiszPrzycisk.Enabled = false;
         }
 
