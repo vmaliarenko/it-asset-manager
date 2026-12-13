@@ -115,6 +115,9 @@ namespace ITAssetManager.Repositories
 
         private static void DodajParametrySprzetu(SqliteCommand polecenie, Sprzet sprzet)
         {
+            if (sprzet is Monitor monitor && !Monitor.CzyPoprawnaPrzekatna(monitor.Przekatna))
+                throw new ArgumentOutOfRangeException(nameof(monitor.Przekatna), Monitor.KomunikatPrzekatnej);
+
             string typ = sprzet switch
             {
                 Laptop => nameof(Laptop),
@@ -144,17 +147,11 @@ namespace ITAssetManager.Repositories
             return typ switch
             {
                 nameof(Laptop) => new Laptop(nazwa, numerSeryjny, czytnik.GetString(5), czytnik.GetInt32(6), status, id),
-                nameof(Monitor) => new Monitor(nazwa, numerSeryjny, OdczytajPrzekatna(czytnik, 7), status, id),
+                nameof(Monitor) => new Monitor(nazwa, numerSeryjny, decimal.CreateSaturating(czytnik.GetDouble(7)), status, id, zBazy: true),
                 nameof(Akcesorium) => new Akcesorium(nazwa, numerSeryjny, czytnik.GetString(8), status, id),
                 _ => throw new InvalidDataException($"Nieznany typ sprzętu w bazie danych: {typ}.")
             };
         }
 
-        private static decimal OdczytajPrzekatna(SqliteDataReader czytnik, int kolumna)
-        {
-            double przekatna = czytnik.GetDouble(kolumna);
-            // SQLite REAL zaokrągla decimal.MaxValue do wartości double tuż powyżej jego zakresu.
-            return przekatna == (double)decimal.MaxValue ? decimal.MaxValue : (decimal)przekatna;
-        }
     }
 }

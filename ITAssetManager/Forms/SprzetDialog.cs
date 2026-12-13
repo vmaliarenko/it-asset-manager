@@ -74,9 +74,33 @@ namespace ITAssetManager.Forms
                 return;
 
             komunikat.Text = "";
+            decimal przekatna = 0;
+            if (typPole.Text == nameof(Monitor))
+            {
+                const NumberStyles styl = NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign |
+                    NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite;
+                if (!decimal.TryParse(przekatnaPole.Text, styl, CultureInfo.CurrentCulture, out przekatna))
+                    komunikat.Text = $"Wpisz przekątną ekranu w calach, np. {27.5m}.";
+                else if (!Monitor.CzyPoprawnaPrzekatna(przekatna))
+                    komunikat.Text = Monitor.KomunikatPrzekatnej;
+
+                if (komunikat.Text.Length > 0)
+                {
+                    przekatnaPole.Focus();
+                    return;
+                }
+            }
+
+            var bladPol = SprawdzPola();
+            if (bladPol is not null)
+            {
+                komunikat.Text = bladPol;
+                return;
+            }
+
             try
             {
-                var sprzet = UtworzSprzet();
+                var sprzet = UtworzSprzet(przekatna);
                 if (edytowanySprzet is null)
                 {
                     ZapisaneId = repozytorium.Dodaj(sprzet);
@@ -93,24 +117,6 @@ namespace ITAssetManager.Forms
 
                 DialogResult = DialogResult.OK;
             }
-            catch (ArgumentException blad)
-            {
-                komunikat.Text = blad.ParamName switch
-                {
-                    "nazwa" => "Wpisz nazwę sprzętu.",
-                    "numerSeryjny" => "Wpisz numer seryjny.",
-                    "procesor" => "Wpisz nazwę procesora.",
-                    "ramGB" => "Podaj dodatnią pojemność pamięci RAM.",
-                    "przekatna" => "Podaj dodatnią przekątną ekranu.",
-                    "rodzaj" => "Wpisz rodzaj akcesorium.",
-                    _ => "Sprawdź dane sprzętu."
-                };
-            }
-            catch (FormatException)
-            {
-                komunikat.Text = $"Wpisz przekątną ekranu w calach, np. {27.5m}.";
-                przekatnaPole.Focus();
-            }
             catch (InvalidOperationException blad) when (blad.InnerException is SqliteException)
             {
                 komunikat.Text = blad.Message;
@@ -121,7 +127,24 @@ namespace ITAssetManager.Forms
             }
         }
 
-        private Sprzet UtworzSprzet()
+        private string? SprawdzPola()
+        {
+            if (string.IsNullOrWhiteSpace(nazwaPole.Text))
+                return "Wpisz nazwę sprzętu.";
+
+            if (string.IsNullOrWhiteSpace(numerPole.Text))
+                return "Wpisz numer seryjny.";
+
+            return typPole.Text switch
+            {
+                nameof(Laptop) when string.IsNullOrWhiteSpace(procesorPole.Text) => "Wpisz nazwę procesora.",
+                nameof(Laptop) when ramPole.Value <= 0 => "Podaj dodatnią pojemność pamięci RAM.",
+                nameof(Akcesorium) when string.IsNullOrWhiteSpace(rodzajPole.Text) => "Wpisz rodzaj akcesorium.",
+                _ => null
+            };
+        }
+
+        private Sprzet UtworzSprzet(decimal przekatna)
         {
             int id = edytowanySprzet?.Id ?? 0;
             var status = edytowanySprzet?.Status ?? StatusSprzetu.Dostepny;
@@ -129,20 +152,11 @@ namespace ITAssetManager.Forms
             return typPole.Text switch
             {
                 nameof(Laptop) => new Laptop(nazwaPole.Text, numerPole.Text, procesorPole.Text, (int)ramPole.Value, status, id),
-                nameof(Monitor) => new Monitor(nazwaPole.Text, numerPole.Text, OdczytajPrzekatna(), status, id),
+                nameof(Monitor) => new Monitor(nazwaPole.Text, numerPole.Text, przekatna, status, id),
                 nameof(Akcesorium) => new Akcesorium(nazwaPole.Text, numerPole.Text, rodzajPole.Text, status, id),
                 _ => throw new ArgumentException("Wybierz typ sprzętu.")
             };
         }
 
-        private decimal OdczytajPrzekatna()
-        {
-            const NumberStyles styl = NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign |
-                NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite;
-            if (!decimal.TryParse(przekatnaPole.Text, styl, CultureInfo.CurrentCulture, out decimal przekatna))
-                throw new FormatException();
-
-            return przekatna;
-        }
     }
 }

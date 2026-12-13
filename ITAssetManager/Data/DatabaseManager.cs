@@ -1,5 +1,6 @@
 using ITAssetManager.Models;
 using Microsoft.Data.Sqlite;
+using Monitor = ITAssetManager.Models.Monitor;
 
 namespace ITAssetManager.Data
 {
@@ -71,7 +72,8 @@ namespace ITAssetManager.Data
                             AND RamGB IS NOT NULL AND RamGB BETWEEN 1 AND {int.MaxValue}
                             AND Przekatna IS NULL AND Rodzaj IS NULL)
                         OR
-                        (Typ = 'Monitor' AND Przekatna IS NOT NULL AND Przekatna > 0 AND Przekatna <= {decimal.MaxValue}.0
+                        (Typ = 'Monitor' AND Przekatna IS NOT NULL
+                            AND Przekatna BETWEEN {Monitor.MinimalnaPrzekatna} AND {Monitor.MaksymalnaPrzekatna}
                             AND Procesor IS NULL AND RamGB IS NULL AND Rodzaj IS NULL)
                         OR
                         (Typ = 'Akcesorium' AND Rodzaj IS NOT NULL AND length(trim(Rodzaj)) > 0
