@@ -13,7 +13,7 @@ namespace ITAssetManager.Forms
         private Label procesorEtykieta;
         private TextBox procesorPole;
         private Label ramEtykieta;
-        private NumericUpDown ramPole;
+        private PolePamieciRam ramPole;
         private Label przekatnaEtykieta;
         private TextBox przekatnaPole;
         private Label rodzajEtykieta;
@@ -36,7 +36,7 @@ namespace ITAssetManager.Forms
             procesorEtykieta = new Label();
             procesorPole = new TextBox();
             ramEtykieta = new Label();
-            ramPole = new NumericUpDown();
+            ramPole = new PolePamieciRam();
             przekatnaEtykieta = new Label();
             przekatnaPole = new TextBox();
             rodzajEtykieta = new Label();
@@ -172,6 +172,7 @@ namespace ITAssetManager.Forms
 
             typPole.DropDownStyle = ComboBoxStyle.DropDownList;
             ramPole.Maximum = int.MaxValue;
+            ramPole.Minimum = 1;
             ramPole.Value = 8;
 
             komunikat.AccessibleName = "Komunikat o błędzie";

@@ -77,10 +77,11 @@ namespace ITAssetManager.Forms
             decimal przekatna = 0;
             if (typPole.Text == nameof(Monitor))
             {
-                const NumberStyles styl = NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign |
-                    NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite;
-                if (!decimal.TryParse(przekatnaPole.Text, styl, CultureInfo.CurrentCulture, out przekatna))
-                    komunikat.Text = $"Wpisz przekątną ekranu w calach, np. {27.5m}.";
+                const NumberStyles styl = NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign;
+                string tekstPrzekatnej = przekatnaPole.Text.Trim().Replace(',', '.');
+                if (tekstPrzekatnej.EndsWith('.') ||
+                    !decimal.TryParse(tekstPrzekatnej, styl, CultureInfo.InvariantCulture, out przekatna))
+                    komunikat.Text = "Wpisz przekątną ekranu w calach, np. 27,5 lub 27.5.";
                 else if (!Monitor.CzyPoprawnaPrzekatna(przekatna))
                     komunikat.Text = Monitor.KomunikatPrzekatnej;
 
@@ -98,9 +99,17 @@ namespace ITAssetManager.Forms
                 return;
             }
 
+            int ramGB = 0;
+            if (typPole.Text == nameof(Laptop) && !ramPole.SprobujOdczytac(out ramGB))
+            {
+                komunikat.Text = "Podaj pamięć RAM jako dodatnią liczbę całkowitą.";
+                ramPole.Focus();
+                return;
+            }
+
             try
             {
-                var sprzet = UtworzSprzet(przekatna);
+                var sprzet = UtworzSprzet(przekatna, ramGB);
                 if (edytowanySprzet is null)
                 {
                     ZapisaneId = repozytorium.Dodaj(sprzet);
@@ -138,20 +147,19 @@ namespace ITAssetManager.Forms
             return typPole.Text switch
             {
                 nameof(Laptop) when string.IsNullOrWhiteSpace(procesorPole.Text) => "Wpisz nazwę procesora.",
-                nameof(Laptop) when ramPole.Value <= 0 => "Podaj dodatnią pojemność pamięci RAM.",
                 nameof(Akcesorium) when string.IsNullOrWhiteSpace(rodzajPole.Text) => "Wpisz rodzaj akcesorium.",
                 _ => null
             };
         }
 
-        private Sprzet UtworzSprzet(decimal przekatna)
+        private Sprzet UtworzSprzet(decimal przekatna, int ramGB)
         {
             int id = edytowanySprzet?.Id ?? 0;
             var status = edytowanySprzet?.Status ?? StatusSprzetu.Dostepny;
 
             return typPole.Text switch
             {
-                nameof(Laptop) => new Laptop(nazwaPole.Text, numerPole.Text, procesorPole.Text, (int)ramPole.Value, status, id),
+                nameof(Laptop) => new Laptop(nazwaPole.Text, numerPole.Text, procesorPole.Text, ramGB, status, id),
                 nameof(Monitor) => new Monitor(nazwaPole.Text, numerPole.Text, przekatna, status, id),
                 nameof(Akcesorium) => new Akcesorium(nazwaPole.Text, numerPole.Text, rodzajPole.Text, status, id),
                 _ => throw new ArgumentException("Wybierz typ sprzętu.")
