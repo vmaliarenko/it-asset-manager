@@ -34,7 +34,7 @@ namespace ITAssetManager.Forms.Views
                 liczbaOtwarte.Text = zgloszenia.Count(zgloszenie => zgloszenie.Status == StatusZgloszenia.Otwarte).ToString(KulturaPolska);
                 liczbaWToku.Text = zgloszenia.Count(zgloszenie => zgloszenie.Status == StatusZgloszenia.WTrakcie).ToString(KulturaPolska);
 
-                // Przy tej samej dacie repozytorium umieszcza nowsze zgłoszenie wyżej dzięki większemu ID.
+                // Przy tej samej dacie repozytorium umieszcza nowsze zgłoszenie wyżej dzięki większemu ID
                 foreach (var zgloszenie in zgloszenia.Take(5))
                 {
                     var sprzet = sprzety.GetValueOrDefault(zgloszenie.SprzetId);
