@@ -4,6 +4,11 @@ namespace ITAssetManager.Forms
 {
     public sealed class PolePamieciRam : NumericUpDown
     {
+        public PolePamieciRam()
+        {
+            UserEdit = false;
+        }
+
         internal bool SprobujOdczytac(out int ramGB)
         {
             return int.TryParse(Text, NumberStyles.Integer, CultureInfo.CurrentCulture, out ramGB) && ramGB > 0;
