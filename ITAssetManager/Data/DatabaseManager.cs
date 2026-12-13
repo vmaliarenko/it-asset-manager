@@ -7,11 +7,10 @@ namespace ITAssetManager.Data
     {
         // Stały format pozwala porównywać daty w SQLite jako tekst
         internal const string FormatDaty = "yyyy-MM-dd'T'HH:mm:ss.fffffff";
+        // SQLite sprawdza datę do sekund, a wzorzec sprawdza ułamek sekundy
         private const string WzorzecDaty =
             "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9].[0-9][0-9][0-9][0-9][0-9][0-9][0-9]";
         private const string MinimalnaData = "0001-01-01T00:00:00.0000000";
-        // Te same białe znaki rozpoznają modele
-        private const string BialeZnaki = "char(9,10,11,12,13,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)";
 
         private readonly string sciezkaBazy;
         private readonly string ciagPolaczenia;
@@ -57,8 +56,8 @@ namespace ITAssetManager.Data
             polecenie.CommandText = $"""
                 CREATE TABLE IF NOT EXISTS Sprzet (
                     Id INTEGER PRIMARY KEY CHECK (Id BETWEEN 1 AND {int.MaxValue}),
-                    Nazwa TEXT NOT NULL CHECK (length(trim(Nazwa, {BialeZnaki})) > 0),
-                    NumerSeryjny TEXT NOT NULL UNIQUE CHECK (length(trim(NumerSeryjny, {BialeZnaki})) > 0),
+                    Nazwa TEXT NOT NULL CHECK (length(trim(Nazwa)) > 0),
+                    NumerSeryjny TEXT NOT NULL UNIQUE CHECK (length(trim(NumerSeryjny)) > 0),
                     Typ TEXT NOT NULL CHECK (Typ IN ('Laptop', 'Monitor', 'Akcesorium')),
                     Status INTEGER NOT NULL CHECK (Status IN (
                         {(int)StatusSprzetu.Dostepny}, {(int)StatusSprzetu.Przydzielony}, {(int)StatusSprzetu.WSerwisie}
@@ -68,23 +67,23 @@ namespace ITAssetManager.Data
                     Przekatna REAL,
                     Rodzaj TEXT,
                     CHECK (
-                        (Typ = 'Laptop' AND Procesor IS NOT NULL AND length(trim(Procesor, {BialeZnaki})) > 0
+                        (Typ = 'Laptop' AND Procesor IS NOT NULL AND length(trim(Procesor)) > 0
                             AND RamGB IS NOT NULL AND RamGB BETWEEN 1 AND {int.MaxValue}
                             AND Przekatna IS NULL AND Rodzaj IS NULL)
                         OR
                         (Typ = 'Monitor' AND Przekatna IS NOT NULL AND Przekatna > 0 AND Przekatna <= {decimal.MaxValue}.0
                             AND Procesor IS NULL AND RamGB IS NULL AND Rodzaj IS NULL)
                         OR
-                        (Typ = 'Akcesorium' AND Rodzaj IS NOT NULL AND length(trim(Rodzaj, {BialeZnaki})) > 0
+                        (Typ = 'Akcesorium' AND Rodzaj IS NOT NULL AND length(trim(Rodzaj)) > 0
                             AND Procesor IS NULL AND RamGB IS NULL AND Przekatna IS NULL)
                     )
                 ) STRICT;
 
                 CREATE TABLE IF NOT EXISTS Pracownicy (
                     Id INTEGER PRIMARY KEY CHECK (Id BETWEEN 1 AND {int.MaxValue}),
-                    Imie TEXT NOT NULL CHECK (length(trim(Imie, {BialeZnaki})) > 0),
-                    Nazwisko TEXT NOT NULL CHECK (length(trim(Nazwisko, {BialeZnaki})) > 0),
-                    Dzial TEXT NOT NULL CHECK (length(trim(Dzial, {BialeZnaki})) > 0)
+                    Imie TEXT NOT NULL CHECK (length(trim(Imie)) > 0),
+                    Nazwisko TEXT NOT NULL CHECK (length(trim(Nazwisko)) > 0),
+                    Dzial TEXT NOT NULL CHECK (length(trim(Dzial)) > 0)
                 ) STRICT;
 
                 CREATE TABLE IF NOT EXISTS Przydzialy (
@@ -93,14 +92,12 @@ namespace ITAssetManager.Data
                     PracownikId INTEGER NOT NULL REFERENCES Pracownicy(Id) ON DELETE RESTRICT,
                     DataPrzydzialu TEXT NOT NULL CHECK (
                         DataPrzydzialu GLOB '{WzorzecDaty}' AND DataPrzydzialu > '{MinimalnaData}'
-                        AND date(substr(DataPrzydzialu, 1, 10), '+0 days') IS substr(DataPrzydzialu, 1, 10)
-                        AND substr(DataPrzydzialu, 12, 2) < '24'
+                        AND strftime('%Y-%m-%dT%H:%M:%S', substr(DataPrzydzialu, 1, 19), '+0 seconds') IS substr(DataPrzydzialu, 1, 19)
                     ),
                     DataZwrotu TEXT CHECK (
                         DataZwrotu IS NULL OR (
                             DataZwrotu GLOB '{WzorzecDaty}' AND DataZwrotu >= DataPrzydzialu
-                            AND date(substr(DataZwrotu, 1, 10), '+0 days') IS substr(DataZwrotu, 1, 10)
-                            AND substr(DataZwrotu, 12, 2) < '24'
+                            AND strftime('%Y-%m-%dT%H:%M:%S', substr(DataZwrotu, 1, 19), '+0 seconds') IS substr(DataZwrotu, 1, 19)
                         )
                     )
                 ) STRICT;
@@ -108,17 +105,15 @@ namespace ITAssetManager.Data
                 CREATE TABLE IF NOT EXISTS ZgloszeniaSerwisowe (
                     Id INTEGER PRIMARY KEY CHECK (Id BETWEEN 1 AND {int.MaxValue}),
                     SprzetId INTEGER NOT NULL REFERENCES Sprzet(Id) ON DELETE RESTRICT,
-                    Opis TEXT NOT NULL CHECK (length(trim(Opis, {BialeZnaki})) > 0),
+                    Opis TEXT NOT NULL CHECK (length(trim(Opis)) > 0),
                     DataZgloszenia TEXT NOT NULL CHECK (
                         DataZgloszenia GLOB '{WzorzecDaty}' AND DataZgloszenia > '{MinimalnaData}'
-                        AND date(substr(DataZgloszenia, 1, 10), '+0 days') IS substr(DataZgloszenia, 1, 10)
-                        AND substr(DataZgloszenia, 12, 2) < '24'
+                        AND strftime('%Y-%m-%dT%H:%M:%S', substr(DataZgloszenia, 1, 19), '+0 seconds') IS substr(DataZgloszenia, 1, 19)
                     ),
                     DataZakonczenia TEXT CHECK (
                         DataZakonczenia IS NULL OR (
                             DataZakonczenia GLOB '{WzorzecDaty}' AND DataZakonczenia >= DataZgloszenia
-                            AND date(substr(DataZakonczenia, 1, 10), '+0 days') IS substr(DataZakonczenia, 1, 10)
-                            AND substr(DataZakonczenia, 12, 2) < '24'
+                            AND strftime('%Y-%m-%dT%H:%M:%S', substr(DataZakonczenia, 1, 19), '+0 seconds') IS substr(DataZakonczenia, 1, 19)
                         )
                     ),
                     Status INTEGER NOT NULL CHECK (Status IN (
