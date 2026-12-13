@@ -108,12 +108,8 @@ namespace ITAssetManager.Forms
 
             panelTresci.SuspendLayout();
             if (aktywnyWidok is not null)
-            {
                 panelTresci.Controls.Remove(aktywnyWidok);
-                if (aktywnyWidok != widokSprzetu && aktywnyWidok != widokPracownikow &&
-                    aktywnyWidok != widokPrzydzialow && aktywnyWidok != widokZgloszen && aktywnyWidok != widokPanelu)
-                    aktywnyWidok.Dispose();
-            }
+
             aktywnyWidok = widok;
             widok.Dock = DockStyle.Fill;
             panelTresci.Controls.Add(widok);

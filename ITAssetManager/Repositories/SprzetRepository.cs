@@ -58,17 +58,6 @@ namespace ITAssetManager.Repositories
             return sprzety;
         }
 
-        public Sprzet? PobierzPoId(int id)
-        {
-            using var polaczenie = baza.OtworzPolaczenie();
-            using var polecenie = polaczenie.CreateCommand();
-            polecenie.CommandText = ZapytanieOdczytu + "\nWHERE Id = $id;";
-            polecenie.Parameters.AddWithValue("$id", id);
-            using var czytnik = polecenie.ExecuteReader();
-
-            return czytnik.Read() ? OdczytajSprzet(czytnik) : null;
-        }
-
         public bool Aktualizuj(Sprzet sprzet)
         {
             using var polaczenie = baza.OtworzPolaczenie();
@@ -151,7 +140,7 @@ namespace ITAssetManager.Repositories
             string typ = czytnik.GetString(3);
             var status = (StatusSprzetu)czytnik.GetInt32(4);
 
-            // Schemat wymaga wartości w polach wybranego typu. Pozostałe pola zawierają NULL.
+            // Ograniczenia w bazie gwarantują, że pola danego typu mają wartości.
             return typ switch
             {
                 nameof(Laptop) => new Laptop(nazwa, numerSeryjny, czytnik.GetString(5), czytnik.GetInt32(6), status, id),

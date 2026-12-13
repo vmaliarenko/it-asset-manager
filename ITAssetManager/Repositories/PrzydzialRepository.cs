@@ -23,6 +23,7 @@ namespace ITAssetManager.Repositories
         {
             var przydzial = new Przydzial(sprzetId, pracownikId, dataPrzydzialu);
             using var polaczenie = baza.OtworzPolaczenie();
+            // Blokada zapisu chroni status sprzętu od sprawdzenia dostępności do zapisania przydziału.
             using var transakcja = polaczenie.BeginTransaction(deferred: false);
             using var sprawdz = polaczenie.CreateCommand();
             sprawdz.Transaction = transakcja;
@@ -92,6 +93,7 @@ namespace ITAssetManager.Repositories
             zapisz.Parameters.AddWithValue("$id", przydzial.Id);
             zapisz.ExecuteNonQuery();
 
+            // Zwrot kończy przydział. Sprzęt pozostaje w serwisie do zamknięcia zgłoszenia.
             using var zmienStatus = polaczenie.CreateCommand();
             zmienStatus.Transaction = transakcja;
             zmienStatus.CommandText = """
@@ -107,12 +109,6 @@ namespace ITAssetManager.Repositories
             return true;
         }
 
-        public Przydzial? PobierzPoId(int id)
-        {
-            using var polaczenie = baza.OtworzPolaczenie();
-            return PobierzPoId(polaczenie, id);
-        }
-
         public List<Przydzial> PobierzWszystkie()
         {
             return PobierzListe("");
@@ -123,19 +119,11 @@ namespace ITAssetManager.Repositories
             return PobierzListe("WHERE DataZwrotu IS NULL");
         }
 
-        public List<Przydzial> PobierzHistorieSprzetu(int sprzetId)
-        {
-            return PobierzListe("WHERE SprzetId = $sprzetId", sprzetId);
-        }
-
-        private List<Przydzial> PobierzListe(string warunek, int? sprzetId = null)
+        private List<Przydzial> PobierzListe(string warunek)
         {
             using var polaczenie = baza.OtworzPolaczenie();
             using var polecenie = polaczenie.CreateCommand();
             polecenie.CommandText = $"{ZapytanieOdczytu}\n{warunek}\nORDER BY DataPrzydzialu DESC, Id DESC;";
-            if (sprzetId.HasValue)
-                polecenie.Parameters.AddWithValue("$sprzetId", sprzetId.Value);
-
             using var czytnik = polecenie.ExecuteReader();
             var przydzialy = new List<Przydzial>();
             while (czytnik.Read())
@@ -144,7 +132,7 @@ namespace ITAssetManager.Repositories
             return przydzialy;
         }
 
-        private static Przydzial? PobierzPoId(SqliteConnection polaczenie, int id, SqliteTransaction? transakcja = null)
+        private static Przydzial? PobierzPoId(SqliteConnection polaczenie, int id, SqliteTransaction transakcja)
         {
             using var polecenie = polaczenie.CreateCommand();
             polecenie.Transaction = transakcja;

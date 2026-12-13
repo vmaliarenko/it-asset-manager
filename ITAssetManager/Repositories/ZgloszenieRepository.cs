@@ -113,6 +113,7 @@ namespace ITAssetManager.Repositories
             zapisz.Parameters.AddWithValue("$id", zgloszenie.Id);
             zapisz.ExecuteNonQuery();
 
+            // Po zamknięciu zgłoszenia o statusie sprzętu decyduje aktywny przydział.
             using var zmienStatus = polaczenie.CreateCommand();
             zmienStatus.Transaction = transakcja;
             zmienStatus.CommandText = """
@@ -131,30 +132,11 @@ namespace ITAssetManager.Repositories
             return true;
         }
 
-        public ZgloszenieSerwisowe? PobierzPoId(int id)
-        {
-            using var polaczenie = baza.OtworzPolaczenie();
-            return PobierzPoId(polaczenie, id);
-        }
-
         public List<ZgloszenieSerwisowe> PobierzWszystkie()
-        {
-            return PobierzListe("");
-        }
-
-        public List<ZgloszenieSerwisowe> PobierzHistorieSprzetu(int sprzetId)
-        {
-            return PobierzListe("WHERE SprzetId = $sprzetId", sprzetId);
-        }
-
-        private List<ZgloszenieSerwisowe> PobierzListe(string warunek, int? sprzetId = null)
         {
             using var polaczenie = baza.OtworzPolaczenie();
             using var polecenie = polaczenie.CreateCommand();
-            polecenie.CommandText = $"{ZapytanieOdczytu}\n{warunek}\nORDER BY DataZgloszenia DESC, Id DESC;";
-            if (sprzetId.HasValue)
-                polecenie.Parameters.AddWithValue("$sprzetId", sprzetId.Value);
-
+            polecenie.CommandText = ZapytanieOdczytu + "\nORDER BY DataZgloszenia DESC, Id DESC;";
             using var czytnik = polecenie.ExecuteReader();
             var zgloszenia = new List<ZgloszenieSerwisowe>();
             while (czytnik.Read())
@@ -163,7 +145,7 @@ namespace ITAssetManager.Repositories
             return zgloszenia;
         }
 
-        private static ZgloszenieSerwisowe? PobierzPoId(SqliteConnection polaczenie, int id, SqliteTransaction? transakcja = null)
+        private static ZgloszenieSerwisowe? PobierzPoId(SqliteConnection polaczenie, int id, SqliteTransaction transakcja)
         {
             using var polecenie = polaczenie.CreateCommand();
             polecenie.Transaction = transakcja;

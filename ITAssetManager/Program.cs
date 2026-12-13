@@ -6,11 +6,8 @@ namespace ITAssetManager
 {
     internal static class Program
     {
-        /// <summary>
-        ///  Punkt wejścia aplikacji.
-        /// </summary>
         [STAThread]
-        static void Main()
+        private static void Main()
         {
             ApplicationConfiguration.Initialize();
 

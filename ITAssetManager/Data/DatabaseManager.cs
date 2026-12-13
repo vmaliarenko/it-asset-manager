@@ -5,12 +5,12 @@ namespace ITAssetManager.Data
 {
     public sealed class DatabaseManager
     {
-        // Stała długość, precyzja DateTime i brak sufiksu strefy pozwalają porównywać daty jako tekst.
+        // Zapis od roku do ułamka sekundy pozwala porównywać daty w SQLite jako tekst.
         internal const string FormatDaty = "yyyy-MM-dd'T'HH:mm:ss.fffffff";
         private const string WzorzecDaty =
             "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-2][0-9]:[0-5][0-9]:[0-5][0-9].[0-9][0-9][0-9][0-9][0-9][0-9][0-9]";
         private const string MinimalnaData = "0001-01-01T00:00:00.0000000";
-        // Znaki uznawane za białe przez string.IsNullOrWhiteSpace w modelach.
+        // Lista odpowiada znakom, które modele traktują jako białe w string.IsNullOrWhiteSpace.
         private const string BialeZnaki = "char(9,10,11,12,13,32,133,160,5760,8192,8193,8194,8195,8196,8197,8198,8199,8200,8201,8202,8232,8233,8239,8287,12288)";
 
         private readonly string sciezkaBazy;

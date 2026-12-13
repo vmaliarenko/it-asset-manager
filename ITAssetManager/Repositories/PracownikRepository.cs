@@ -45,17 +45,6 @@ namespace ITAssetManager.Repositories
             return pracownicy;
         }
 
-        public Pracownik? PobierzPoId(int id)
-        {
-            using var polaczenie = baza.OtworzPolaczenie();
-            using var polecenie = polaczenie.CreateCommand();
-            polecenie.CommandText = ZapytanieOdczytu + " WHERE Id = $id;";
-            polecenie.Parameters.AddWithValue("$id", id);
-            using var czytnik = polecenie.ExecuteReader();
-
-            return czytnik.Read() ? OdczytajPracownika(czytnik) : null;
-        }
-
         public bool Aktualizuj(Pracownik pracownik)
         {
             using var polaczenie = baza.OtworzPolaczenie();
