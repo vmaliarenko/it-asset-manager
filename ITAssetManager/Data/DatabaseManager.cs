@@ -16,6 +16,8 @@ namespace ITAssetManager.Data
         private readonly string sciezkaBazy;
         private readonly string ciagPolaczenia;
 
+        internal string SciezkaBazy => sciezkaBazy;
+
         public DatabaseManager()
             : this(PobierzDomyslnaSciezke())
         {

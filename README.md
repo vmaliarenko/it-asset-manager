@@ -49,6 +49,8 @@ dotnet run --project .\ITAssetManager\ITAssetManager.csproj --no-build
 
 Przy pierwszym uruchomieniu program tworzy katalog i pustą bazę `%LOCALAPPDATA%\ITAssetManager\itassetmanager.db`. Kolejne uruchomienia korzystają z zapisanych danych bieżącego użytkownika Windows. Pakiety NuGet dostarczają obsługę SQLite, więc wystarczy przywrócenie zależności. Jeśli przygotowanie bazy się nie powiedzie, program wyświetli komunikat i zakończy uruchamianie.
 
+Program jest przeznaczony do lokalnej pracy jednego użytkownika. Jednocześnie może działać tylko jedna instancja korzystająca z tej samej bazy, również między sesjami Windows.
+
 ## Programowanie obiektowe
 
 Abstrakcyjna klasa `Sprzet` zawiera wspólne dane wyposażenia. Dziedziczą po niej klasy `Laptop`, `Monitor` i `Akcesorium`, które definiują własne parametry i implementacje metody `PobierzOpis()`. Widok sprzętu wywołuje tę metodę na obiektach typu `Sprzet`, a opis zależy od rzeczywistego typu obiektu. Modele chronią swoje dane przez właściwości tylko do odczytu i kontrolowane metody zmiany stanu, np. przy rejestrowaniu zwrotu.

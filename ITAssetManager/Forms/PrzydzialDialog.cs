@@ -27,7 +27,8 @@ namespace ITAssetManager.Forms
                 .Select(sprzet => new PozycjaWyboru(sprzet.Id, $"{sprzet.Nazwa} — nr seryjny {sprzet.NumerSeryjny}"))
                 .ToArray());
             pracownikPole.Items.AddRange(pracownicy
-                .Select(pracownik => new PozycjaWyboru(pracownik.Id, $"{pracownik.Imie} {pracownik.Nazwisko} — {pracownik.Dzial}"))
+                .Select(pracownik => new PozycjaWyboru(pracownik.Id,
+                    $"#{pracownik.Id} · {pracownik.Imie} {pracownik.Nazwisko} — {pracownik.Dzial}"))
                 .ToArray());
             sprzetPole.Enabled = sprzetPole.Items.Count > 0;
             pracownikPole.Enabled = pracownikPole.Items.Count > 0;

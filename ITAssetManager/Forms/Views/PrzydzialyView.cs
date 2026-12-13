@@ -55,8 +55,9 @@ namespace ITAssetManager.Forms.Views
                 {
                     var sprzet = sprzety.GetValueOrDefault(przydzial.SprzetId);
                     var pracownik = pracownicy.GetValueOrDefault(przydzial.PracownikId);
+                    string nazwaPracownika = pracownik is null ? "Nieznany pracownik" : $"{pracownik.Imie} {pracownik.Nazwisko}";
                     return new WierszPrzydzialu(przydzial, sprzet?.Nazwa ?? "Nieznany sprzęt",
-                        sprzet?.NumerSeryjny ?? "—", pracownik is null ? "Nieznany pracownik" : $"{pracownik.Imie} {pracownik.Nazwisko}");
+                        sprzet?.NumerSeryjny ?? "—", $"#{przydzial.PracownikId} · {nazwaPracownika}");
                 }).ToList();
                 odczytNieudany = false;
             }
