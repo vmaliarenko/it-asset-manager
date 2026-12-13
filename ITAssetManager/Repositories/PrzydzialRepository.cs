@@ -23,24 +23,28 @@ namespace ITAssetManager.Repositories
         {
             var przydzial = new Przydzial(sprzetId, pracownikId, dataPrzydzialu);
             using var polaczenie = baza.OtworzPolaczenie();
-            // Blokada zapisu chroni status sprzętu od sprawdzenia dostępności do zapisania przydziału.
+            // Blokada zapisu chroni status sprzętu do zapisania przydziału
             using var transakcja = polaczenie.BeginTransaction(deferred: false);
             using var sprawdz = polaczenie.CreateCommand();
             sprawdz.Transaction = transakcja;
-            sprawdz.CommandText = "SELECT Status FROM Sprzet WHERE Id = $sprzetId;";
+            sprawdz.CommandText = """
+                SELECT Status, EXISTS (SELECT 1 FROM Pracownicy WHERE Id = $pracownikId)
+                FROM Sprzet WHERE Id = $sprzetId;
+                """;
             sprawdz.Parameters.AddWithValue("$sprzetId", przydzial.SprzetId);
-
-            if (sprawdz.ExecuteScalar() is not long status)
-                throw new InvalidOperationException("Nie znaleziono sprzętu do przydzielenia.");
-
-            if (status != (int)StatusSprzetu.Dostepny)
-                throw new InvalidOperationException("Tylko dostępny sprzęt można przydzielić pracownikowi.");
-
-            sprawdz.CommandText = "SELECT 1 FROM Pracownicy WHERE Id = $pracownikId;";
-            sprawdz.Parameters.Clear();
             sprawdz.Parameters.AddWithValue("$pracownikId", przydzial.PracownikId);
-            if (sprawdz.ExecuteScalar() is null)
-                throw new InvalidOperationException("Nie znaleziono pracownika, któremu ma zostać przydzielony sprzęt.");
+
+            using (var czytnik = sprawdz.ExecuteReader())
+            {
+                if (!czytnik.Read())
+                    throw new InvalidOperationException("Nie znaleziono sprzętu do przydzielenia.");
+
+                if (czytnik.GetInt32(0) != (int)StatusSprzetu.Dostepny)
+                    throw new InvalidOperationException("Tylko dostępny sprzęt można przydzielić pracownikowi.");
+
+                if (!czytnik.GetBoolean(1))
+                    throw new InvalidOperationException("Nie znaleziono pracownika, któremu ma zostać przydzielony sprzęt.");
+            }
 
             using var zapisz = polaczenie.CreateCommand();
             zapisz.Transaction = transakcja;
@@ -93,7 +97,7 @@ namespace ITAssetManager.Repositories
             zapisz.Parameters.AddWithValue("$id", przydzial.Id);
             zapisz.ExecuteNonQuery();
 
-            // Zwrot kończy przydział. Sprzęt pozostaje w serwisie do zamknięcia zgłoszenia.
+            // Sprzęt pozostaje w serwisie do zamknięcia zgłoszenia
             using var zmienStatus = polaczenie.CreateCommand();
             zmienStatus.Transaction = transakcja;
             zmienStatus.CommandText = """

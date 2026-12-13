@@ -73,26 +73,29 @@ namespace ITAssetManager.Repositories
             DodajParametrySprzetu(polecenie, sprzet);
             polecenie.Parameters.AddWithValue("$id", sprzet.Id);
 
+            bool zaktualizowano;
             try
             {
-                bool zaktualizowano = polecenie.ExecuteNonQuery() > 0;
-                if (!zaktualizowano)
-                {
-                    // Ta sama transakcja pozwala odróżnić brak rekordu od próby zmiany typu.
-                    polecenie.CommandText = "SELECT Typ FROM Sprzet WHERE Id = $id;";
-                    polecenie.Parameters.Clear();
-                    polecenie.Parameters.AddWithValue("$id", sprzet.Id);
-                    if (polecenie.ExecuteScalar() is not null)
-                        throw new InvalidOperationException("Nie można zmienić typu istniejącego sprzętu.");
-                }
-
-                transakcja.Commit();
-                return zaktualizowano;
+                zaktualizowano = polecenie.ExecuteNonQuery() > 0;
             }
             catch (SqliteException blad) when (blad.SqliteExtendedErrorCode == NaruszenieUnikalnosci)
             {
                 throw new InvalidOperationException("Sprzęt o tym numerze seryjnym już istnieje.", blad);
             }
+
+            if (!zaktualizowano)
+            {
+                // Brak zmiany może oznaczać inny typ sprzętu
+                using var sprawdz = polaczenie.CreateCommand();
+                sprawdz.Transaction = transakcja;
+                sprawdz.CommandText = "SELECT 1 FROM Sprzet WHERE Id = $id;";
+                sprawdz.Parameters.AddWithValue("$id", sprzet.Id);
+                if (sprawdz.ExecuteScalar() is not null)
+                    throw new InvalidOperationException("Nie można zmienić typu istniejącego sprzętu.");
+            }
+
+            transakcja.Commit();
+            return zaktualizowano;
         }
 
         public bool Usun(int id)
@@ -115,24 +118,42 @@ namespace ITAssetManager.Repositories
 
         private static void DodajParametrySprzetu(SqliteCommand polecenie, Sprzet sprzet)
         {
-            if (sprzet is Monitor monitor && !Monitor.CzyPoprawnaPrzekatna(monitor.Przekatna))
-                throw new ArgumentOutOfRangeException(nameof(monitor.Przekatna), Monitor.KomunikatPrzekatnej);
+            string typ;
+            object procesor = DBNull.Value;
+            object ramGB = DBNull.Value;
+            object przekatna = DBNull.Value;
+            object rodzaj = DBNull.Value;
 
-            string typ = sprzet switch
+            switch (sprzet)
             {
-                Laptop => nameof(Laptop),
-                Monitor => nameof(Monitor),
-                Akcesorium => nameof(Akcesorium),
-                _ => throw new ArgumentException("Nieobsługiwany typ sprzętu.", nameof(sprzet))
-            };
+                case Laptop laptop:
+                    typ = nameof(Laptop);
+                    procesor = laptop.Procesor;
+                    ramGB = laptop.RamGB;
+                    break;
+                case Monitor monitor:
+                    // Starszy monitor wymaga poprawnej przekątnej przed zapisem
+                    if (!Monitor.CzyPoprawnaPrzekatna(monitor.Przekatna))
+                        throw new ArgumentOutOfRangeException(nameof(monitor.Przekatna), Monitor.KomunikatPrzekatnej);
+
+                    typ = nameof(Monitor);
+                    przekatna = monitor.Przekatna;
+                    break;
+                case Akcesorium akcesorium:
+                    typ = nameof(Akcesorium);
+                    rodzaj = akcesorium.Rodzaj;
+                    break;
+                default:
+                    throw new ArgumentException("Nieobsługiwany typ sprzętu.", nameof(sprzet));
+            }
 
             polecenie.Parameters.AddWithValue("$typ", typ);
             polecenie.Parameters.AddWithValue("$nazwa", sprzet.Nazwa);
             polecenie.Parameters.AddWithValue("$numerSeryjny", sprzet.NumerSeryjny);
-            polecenie.Parameters.AddWithValue("$procesor", (object?)(sprzet as Laptop)?.Procesor ?? DBNull.Value);
-            polecenie.Parameters.AddWithValue("$ramGB", (object?)(sprzet as Laptop)?.RamGB ?? DBNull.Value);
-            polecenie.Parameters.AddWithValue("$przekatna", (object?)(sprzet as Monitor)?.Przekatna ?? DBNull.Value);
-            polecenie.Parameters.AddWithValue("$rodzaj", (object?)(sprzet as Akcesorium)?.Rodzaj ?? DBNull.Value);
+            polecenie.Parameters.AddWithValue("$procesor", procesor);
+            polecenie.Parameters.AddWithValue("$ramGB", ramGB);
+            polecenie.Parameters.AddWithValue("$przekatna", przekatna);
+            polecenie.Parameters.AddWithValue("$rodzaj", rodzaj);
         }
 
         private static Sprzet OdczytajSprzet(SqliteDataReader czytnik)
@@ -143,7 +164,6 @@ namespace ITAssetManager.Repositories
             string typ = czytnik.GetString(3);
             var status = (StatusSprzetu)czytnik.GetInt32(4);
 
-            // Ograniczenia w bazie gwarantują, że pola danego typu mają wartości.
             return typ switch
             {
                 nameof(Laptop) => new Laptop(nazwa, numerSeryjny, czytnik.GetString(5), czytnik.GetInt32(6), status, id),

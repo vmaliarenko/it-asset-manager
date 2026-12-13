@@ -32,7 +32,7 @@ namespace ITAssetManager.Repositories
             if (sprawdz.ExecuteScalar() is not long status)
                 throw new InvalidOperationException("Nie znaleziono sprzętu do zgłoszenia serwisowego.");
 
-            if (status is not ((int)StatusSprzetu.Dostepny or (int)StatusSprzetu.Przydzielony))
+            if ((StatusSprzetu)status is not (StatusSprzetu.Dostepny or StatusSprzetu.Przydzielony))
                 throw new InvalidOperationException("Sprzęt jest już w serwisie. Najpierw zamknij istniejące zgłoszenie.");
 
             using var zapisz = polaczenie.CreateCommand();
@@ -73,18 +73,22 @@ namespace ITAssetManager.Repositories
         {
             using var polaczenie = baza.OtworzPolaczenie();
             using var transakcja = polaczenie.BeginTransaction(deferred: false);
-            var zgloszenie = PobierzPoId(polaczenie, id, transakcja);
-            if (zgloszenie is null)
+            using var sprawdz = polaczenie.CreateCommand();
+            sprawdz.Transaction = transakcja;
+            sprawdz.CommandText = "SELECT Status FROM ZgloszeniaSerwisowe WHERE Id = $id;";
+            sprawdz.Parameters.AddWithValue("$id", id);
+
+            if (sprawdz.ExecuteScalar() is not long status)
                 return false;
 
-            if (zgloszenie.Status != StatusZgloszenia.Otwarte)
+            if (status != (int)StatusZgloszenia.Otwarte)
                 throw new InvalidOperationException("Prace serwisowe można rozpocząć tylko dla otwartego zgłoszenia.");
 
             using var zapisz = polaczenie.CreateCommand();
             zapisz.Transaction = transakcja;
             zapisz.CommandText = "UPDATE ZgloszeniaSerwisowe SET Status = $status WHERE Id = $id;";
             zapisz.Parameters.AddWithValue("$status", (int)StatusZgloszenia.WTrakcie);
-            zapisz.Parameters.AddWithValue("$id", zgloszenie.Id);
+            zapisz.Parameters.AddWithValue("$id", id);
             zapisz.ExecuteNonQuery();
 
             transakcja.Commit();
@@ -113,7 +117,7 @@ namespace ITAssetManager.Repositories
             zapisz.Parameters.AddWithValue("$id", zgloszenie.Id);
             zapisz.ExecuteNonQuery();
 
-            // Po zamknięciu zgłoszenia o statusie sprzętu decyduje aktywny przydział.
+            // Po zamknięciu zgłoszenia o statusie sprzętu decyduje aktywny przydział
             using var zmienStatus = polaczenie.CreateCommand();
             zmienStatus.Transaction = transakcja;
             zmienStatus.CommandText = """
